@@ -1,49 +1,36 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
-import { Archivo_Black, Source_Serif_4, DM_Sans } from "next/font/google";
+import { Source_Serif_4, Figtree } from "next/font/google";
+import ScrollToTop from "@/components/layout/ScrollToTop";
 import "./globals.css";
 
-const archivoBlack = Archivo_Black({
+const sourceSerif = Source_Serif_4({
   subsets: ["latin"],
-  variable: "--font-archivo-black",
+  style: ["normal", "italic"],
+  variable: "--font-source-serif",
   display: "swap",
-  weight: "400",
 });
 
-const sourceSerif4 = Source_Serif_4({
+const figtree = Figtree({
   subsets: ["latin"],
-  variable: "--font-source-serif-4",
+  weight: ["400", "500"],
+  variable: "--font-figtree",
   display: "swap",
-  weight: ["400", "500", "600", "700"],
 });
 
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  variable: "--font-dm-sans",
-  display: "swap",
-  weight: ["400", "500", "600", "700"],
-});
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://sharpboysplaybook.com";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://sharpboysplaybook.com"),
+  metadataBase: new URL(siteUrl),
   title: {
-    default: "SharpBoys Playbook — Think Sharp. Move Smart.",
-    template: "%s | SharpBoys Playbook",
+    default: "Sharp Boys Playbook",
+    template: "%s | Sharp Boys Playbook",
   },
-  description: "An independent Kenyan-first digital knowledge publication covering AI, remote work, automation, digital skills, and practical online opportunities. Tested, dated, explained, and shared.",
-  keywords: [
-    "AI",
-    "remote work",
-    "automation",
-    "digital skills",
-    "Kenya",
-    "online opportunities",
-    "AI tools",
-    "freelancing",
-    "productivity",
-  ],
-  authors: [{ name: "SharpBoys Playbook" }],
-  creator: "SharpBoys Playbook",
-  publisher: "SharpBoys Playbook",
+  description:
+    "A written record of what actually works in AI, remote work, and automation for Kenyans. Tried, dated, and kept here for anyone to read.",
+  authors: [{ name: "Sharp Boys Playbook", url: `${siteUrl}/about` }],
+  creator: "Sharp Boys Playbook",
+  publisher: "Sharp Boys Playbook",
   robots: {
     index: true,
     follow: true,
@@ -58,36 +45,37 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_KE",
-    url: "https://sharpboysplaybook.com",
-    siteName: "SharpBoys Playbook",
-    title: "SharpBoys Playbook — Think Sharp. Move Smart.",
-    description: "An independent Kenyan-first digital knowledge publication covering AI, remote work, automation, digital skills, and practical online opportunities.",
+    url: siteUrl,
+    siteName: "Sharp Boys Playbook",
+    title: "Sharp Boys Playbook",
+    description:
+      "A written record of what actually works in AI, remote work, and automation for Kenyans.",
     images: [
       {
-        url: "/og-image.jpg",
+        url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "SharpBoys Playbook - Think Sharp. Move Smart.",
+        alt: "Sharp Boys Playbook — Field notes on modern work",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "SharpBoys Playbook",
-    description: "Think Sharp. Move Smart. An independent Kenyan-first digital knowledge publication.",
-    images: ["/og-image.jpg"],
+    title: "Sharp Boys Playbook",
+    description:
+      "A written record of what actually works in AI, remote work, and automation for Kenyans.",
+    images: ["/opengraph-image"],
     creator: "@sharpboysplaybook",
   },
-  verification: {
-    google: "google-site-verification-code",
+  alternates: {
+    types: {
+      "application/rss+xml": `${siteUrl}/feed.xml`,
+    },
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
-    { media: "(prefers-color-scheme: dark)", color: "#0B0F2A" },
-  ],
+  themeColor: "#F6EEE2",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -101,16 +89,20 @@ export default function RootLayout({
   return (
     <html
       lang="en-KE"
-      className={`${archivoBlack.variable} ${sourceSerif4.variable} ${dmSans.variable} h-full antialiased`}
-      suppressHydrationWarning
+      className={`${sourceSerif.variable} ${figtree.variable} h-full antialiased`}
     >
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
-        <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+        <link rel="apple-touch-icon" href="/apple-icon.png" />
+        <link rel="manifest" href="/site.webmanifest" />
       </head>
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-dvh flex flex-col bg-paper text-ink font-sans">
+        <Suspense fallback={null}>
+          <ScrollToTop />
+        </Suspense>
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>

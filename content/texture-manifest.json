@@ -1,0 +1,221 @@
+{
+  "note": "Previews are 675x1200. Replace with full-resolution originals in assets/textures-original/ then run scripts/optimize-textures.mjs",
+  "textures": [
+    {
+      "slug": "kericho-from-above",
+      "title": "Kericho From Above",
+      "series": "Textures of Kenya",
+      "use": "home",
+      "mood": "tea rows, growth, calm",
+      "averageColor": "#4F6B0E",
+      "captionPosition": "bottom-right",
+      "captionTone": "light",
+      "objectPosition": "50% 50%",
+      "alt": "Aerial view of rolling tea fields in two greens, split by a thin red-brown footpath.",
+      "sourceFile": "assets/textures-original/kericho-from-above.png",
+      "previewSize": [
+        675,
+        1200
+      ],
+      "credit": "@MohaBiG on X — Textures of Kenya"
+    },
+    {
+      "slug": "kitengela-glass",
+      "title": "Kitengela Glass",
+      "series": "Textures of Kenya",
+      "use": "insights-index",
+      "mood": "clarity, transparency",
+      "averageColor": "#A1B78D",
+      "captionPosition": "top-left",
+      "captionTone": "dark",
+      "objectPosition": "70% 60%",
+      "alt": "Translucent green hand-blown glass waves catching warm light on a pale sand background.",
+      "sourceFile": "assets/textures-original/kitengela-glass.png",
+      "previewSize": [
+        675,
+        1200
+      ],
+      "credit": "@MohaBiG on X — Textures of Kenya"
+    },
+    {
+      "slug": "lake-magadi",
+      "title": "Lake Magadi",
+      "series": "Textures of Kenya",
+      "use": "og-default",
+      "mood": "salt, soft colour, edge between two worlds",
+      "averageColor": "#AEA89D",
+      "captionPosition": "top-left",
+      "captionTone": "dark",
+      "objectPosition": "60% 55%",
+      "alt": "Aerial view of pink salt crust meeting deep green water along a crinkled white shoreline.",
+      "sourceFile": "assets/textures-original/lake-magadi.png",
+      "previewSize": [
+        675,
+        1200
+      ],
+      "credit": "@MohaBiG on X — Textures of Kenya"
+    },
+    {
+      "slug": "lamu-sails",
+      "title": "Lamu Sails",
+      "series": "Textures of Kenya",
+      "use": "topic:freelancing",
+      "mood": "cloth, sunlight, setting out",
+      "averageColor": "#D2B591",
+      "captionPosition": "top-right",
+      "captionTone": "dark",
+      "objectPosition": "50% 45%",
+      "alt": "Sunlit linen sail with a curved seam, warm gold above and cool blue shadow below.",
+      "sourceFile": "assets/textures-original/lamu-sails.png",
+      "previewSize": [
+        675,
+        1200
+      ],
+      "credit": "@MohaBiG on X — Textures of Kenya"
+    },
+    {
+      "slug": "nairobi-after-dark",
+      "title": "Nairobi After Dark",
+      "series": "Textures of Kenya",
+      "use": "topic:ai-videos",
+      "mood": "light, motion, night",
+      "averageColor": "#172046",
+      "captionPosition": "top-left",
+      "captionTone": "light",
+      "objectPosition": "50% 50%",
+      "alt": "Long-exposure light trails in electric blue and amber on a black background.",
+      "sourceFile": "assets/textures-original/nairobi-after-dark.png",
+      "previewSize": [
+        675,
+        1200
+      ],
+      "credit": "@MohaBiG on X — Textures of Kenya"
+    },
+    {
+      "slug": "mombasa-waterline",
+      "title": "Mombasa Waterline",
+      "series": "Textures of Kenya",
+      "use": "topic:scam-watch",
+      "mood": "a hard line, caution, hull paint",
+      "averageColor": "#3B385D",
+      "captionPosition": "top-right",
+      "captionTone": "light",
+      "objectPosition": "50% 60%",
+      "alt": "Close view of a ship hull painted deep blue above and red below, split by a straight waterline.",
+      "sourceFile": "assets/textures-original/mombasa-waterline.png",
+      "previewSize": [
+        675,
+        1200
+      ],
+      "credit": "@MohaBiG on X — Textures of Kenya"
+    },
+    {
+      "slug": "ngong-wind",
+      "title": "Ngong Wind",
+      "series": "Textures of Kenya",
+      "use": "topic:remote-work",
+      "mood": "open sky, distance, air",
+      "averageColor": "#84AFE1",
+      "captionPosition": "top-right",
+      "captionTone": "dark",
+      "objectPosition": "25% 45%",
+      "alt": "White wind-turbine blades against a clear pale blue sky, seen from below.",
+      "sourceFile": "assets/textures-original/ngong-wind.png",
+      "previewSize": [
+        675,
+        1200
+      ],
+      "credit": "@MohaBiG on X — Textures of Kenya"
+    },
+    {
+      "slug": "tana-delta-channels",
+      "title": "Tana Delta Channels",
+      "series": "Textures of Kenya",
+      "use": "topic:payments",
+      "mood": "flow, branching channels",
+      "averageColor": "#97613C",
+      "captionPosition": "top-left",
+      "captionTone": "light",
+      "objectPosition": "50% 55%",
+      "alt": "Aerial view of a deep blue river splitting through orange-brown delta mudflats.",
+      "sourceFile": "assets/textures-original/tana-delta-channels.png",
+      "previewSize": [
+        675,
+        1200
+      ],
+      "credit": "@MohaBiG on X — Textures of Kenya"
+    },
+    {
+      "slug": "turkana-volcanic-stone",
+      "title": "Turkana Volcanic Stone",
+      "series": "Textures of Kenya",
+      "use": "not-found",
+      "mood": "stone, stillness",
+      "averageColor": "#908B84",
+      "captionPosition": "top-left",
+      "captionTone": "dark",
+      "objectPosition": "70% 80%",
+      "alt": "Dark volcanic rock with small orange lichen rising diagonally against a plain stone-grey wall.",
+      "sourceFile": "assets/textures-original/turkana-volcanic-stone.png",
+      "previewSize": [
+        675,
+        1200
+      ],
+      "credit": "@MohaBiG on X — Textures of Kenya"
+    },
+    {
+      "slug": "nairobi-architecture",
+      "title": "Nairobi Architecture",
+      "series": "Textures of Kenya",
+      "use": "topic:automation",
+      "mood": "structure, rhythm, repeated ribs",
+      "averageColor": "#A27667",
+      "captionPosition": "top-left",
+      "captionTone": "dark",
+      "objectPosition": "50% 50%",
+      "alt": "Terracotta concrete ribs casting long blue-violet shadows in low sun.",
+      "sourceFile": "assets/textures-original/nairobi-architecture.png",
+      "previewSize": [
+        675,
+        1200
+      ],
+      "credit": "@MohaBiG on X — Textures of Kenya"
+    },
+    {
+      "slug": "kisii-stonework",
+      "title": "Kisii Stonework",
+      "series": "Textures of Kenya",
+      "use": "start-here",
+      "mood": "hand-carved, soft, a path",
+      "averageColor": "#8F7579",
+      "captionPosition": "bottom-right",
+      "captionTone": "light",
+      "objectPosition": "60% 55%",
+      "alt": "Smooth rose-grey soapstone carved into a gentle curving ridge with a soft shadow.",
+      "sourceFile": "assets/textures-original/kisii-stonework.png",
+      "previewSize": [
+        675,
+        1200
+      ],
+      "credit": "@MohaBiG on X — Textures of Kenya"
+    },
+    {
+      "slug": "sisal",
+      "title": "Sisal",
+      "series": "Textures of Kenya",
+      "use": "about",
+      "mood": "woven thread, craft, connection",
+      "averageColor": "#B19D80",
+      "captionPosition": "top-left",
+      "captionTone": "dark",
+      "objectPosition": "70% 80%",
+      "alt": "Bundles of sisal fibre in forest green, cream and clay red curving across a pale paper background.",
+      "sourceFile": "assets/textures-original/sisal.png",
+      "previewSize": [
+        675,
+        1200
+      ],
+      "credit": "@MohaBiG on X — Textures of Kenya"
+    }
+  ]
+}

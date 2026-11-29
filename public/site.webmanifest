@@ -1,0 +1,21 @@
+{
+  "name": "Sharp Boys Playbook",
+  "short_name": "Sharp Boys",
+  "description": "A written record of what actually works: AI, remote work, and automation for Kenyans.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F6EEE2",
+  "theme_color": "#F6EEE2",
+  "icons": [
+    {
+      "src": "/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

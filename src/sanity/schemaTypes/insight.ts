@@ -65,10 +65,32 @@ export const insightType = defineType({
       validation: (rule) => rule.required().integer().min(1).max(45),
     }),
     defineField({
+      name: "coverPrint",
+      title: "Banner Print (Sanity CDN)",
+      type: "reference",
+      to: [{ type: "editorialPrint" }],
+      description: "Optional Kenyan Print override (defaults to the topic's print).",
+    }),
+    defineField({
+      name: "coverImage",
+      title: "Custom Cover Image (optional)",
+      type: "image",
+      options: { hotspot: true, metadata: ["lqip", "palette"] },
+      fields: [
+        defineField({
+          name: "alt",
+          title: "Alt Text",
+          type: "string",
+          validation: (rule) => rule.required(),
+        }),
+      ],
+      description: "Direct custom Sanity image upload for this article banner.",
+    }),
+    defineField({
       name: "textureOverride",
-      title: "Texture Override",
+      title: "Fallback Texture Slug",
       type: "string",
-      description: "Optional woodblock print override instead of the topic's default print.",
+      description: "Optional local fallback slug if no Sanity print or custom image is set.",
       options: {
         list: TEXTURE_OPTIONS,
       },

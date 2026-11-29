@@ -110,7 +110,10 @@ export default async function ContactPage() {
                 </span>
               </a>
               <a
-                href="https://linkedin.com/company/sharpboysplaybook"
+                href={
+                  settings.linkedinUrl ||
+                  "https://linkedin.com/company/sharpboysplaybook"
+                }
                 target="_blank"
                 rel="noopener"
                 className="btn-action-secondary"

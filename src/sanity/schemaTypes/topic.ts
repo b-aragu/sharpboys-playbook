@@ -35,14 +35,20 @@ export const topicType = defineType({
       validation: (rule) => rule.required().max(220),
     }),
     defineField({
+      name: "print",
+      title: "Kenyan Print (Sanity CDN)",
+      type: "reference",
+      to: [{ type: "editorialPrint" }],
+      description: "Online-hosted Sanity image for this topic.",
+    }),
+    defineField({
       name: "textureSlug",
-      title: "Woodblock Texture",
+      title: "Fallback Texture Slug",
       type: "string",
-      description: "Mapped woodblock print from content/texture-manifest.json.",
+      description: "Optional local fallback slug from content/texture-manifest.json.",
       options: {
         list: TEXTURE_OPTIONS,
       },
-      validation: (rule) => rule.required(),
     }),
     defineField({
       name: "order",
@@ -62,13 +68,16 @@ export const topicType = defineType({
   preview: {
     select: {
       title: "title",
+      printTitle: "print.title",
       subtitle: "textureSlug",
       order: "order",
+      media: "print.image",
     },
-    prepare({ title, subtitle, order }) {
+    prepare({ title, printTitle, subtitle, order, media }) {
       return {
         title: `${order ?? "-"}. ${title ?? "Untitled"}`,
-        subtitle: subtitle ? `Texture: ${subtitle}` : "No texture mapped",
+        subtitle: printTitle || (subtitle ? `Fallback: ${subtitle}` : "No print"),
+        media,
       };
     },
   },

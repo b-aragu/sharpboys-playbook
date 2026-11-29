@@ -6,7 +6,7 @@ import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import TexturePrint from "@/components/ui/TexturePrint";
 import Seal from "@/components/ui/Seal";
 import JsonLd from "@/components/seo/JsonLd";
-import { fetchMostRecentCheckDate } from "@/lib/data";
+import { fetchMostRecentCheckDate, fetchSiteSettings } from "@/lib/data";
 import {
   formatDisplayDate,
   generateBreadcrumbJsonLd,
@@ -32,7 +32,10 @@ export const metadata: Metadata = {
 };
 
 export default async function MethodPage() {
-  const mostRecent = await fetchMostRecentCheckDate();
+  const [settings, mostRecent] = await Promise.all([
+    fetchSiteSettings(),
+    fetchMostRecentCheckDate(),
+  ]);
 
   return (
     <>
@@ -61,6 +64,7 @@ export default async function MethodPage() {
             <aside className="lab lab-sticky">
               <TexturePrint
                 slug="lake-magadi"
+                print={settings.methodPagePrint}
                 priority
                 sizes="(max-width: 899px) 100vw, 38vw"
               />

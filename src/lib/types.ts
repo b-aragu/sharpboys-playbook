@@ -1,11 +1,24 @@
 import type { PortableTextBlock } from "@portabletext/react";
 
+export interface EditorialPrint {
+  slug: string;
+  title: string;
+  imageUrl?: string;
+  lqip?: string;
+  width?: number;
+  height?: number;
+  alt: string;
+  objectPosition?: string;
+  averageColor?: string;
+}
+
 export interface Topic {
   slug: string;
   title: string;
   description: string;
   textureSlug: string;
   order: number;
+  print?: EditorialPrint;
 }
 
 export interface Source {
@@ -31,6 +44,7 @@ export interface Insight {
   lastChecked: string;
   readingTime: string;
   textureOverride?: string;
+  coverPrint?: EditorialPrint;
   tweetUrl?: string;
   sources: Source[];
   faq?: FaqItem[];
@@ -46,19 +60,36 @@ export interface Insight {
 export interface SiteSettingsData {
   siteName: string;
   tagline: string;
-  kicker: string;
-  heroTitle: string;
-  heroDescription: string;
+  termWord: string;
+  termPronunciation: string;
+  termDefinitionOne: string;
+  termDefinitionTwo: string;
+  termExampleQuote: string;
+  playbookNounDescription: string;
   searchPlaceholder: string;
   ctaPrimaryLabel: string;
   ctaPrimaryHref: string;
-  ctaSecondaryLabel: string;
-  ctaSecondaryHref: string;
+  heroPrint?: EditorialPrint;
+  methodHeading: string;
+  methodSummary: string;
+  methodPrint?: EditorialPrint;
+  insightsIntro: string;
+  insightsPrint?: EditorialPrint;
+  topicsIntro: string;
+  startHereLead: string;
   startHereIntro: string;
   startHereSlugs: string[];
+  startHerePrint?: EditorialPrint;
+  aboutLead: string;
+  aboutPrint?: EditorialPrint;
+  methodPagePrint?: EditorialPrint;
+  notFoundPrint?: EditorialPrint;
+  artworkCreditHandle: string;
+  artworkCreditUrl: string;
   colophonNote: string;
   xUrl: string;
   githubUrl: string;
+  linkedinUrl: string;
   contactEmail: string;
   seoDefaultTitle: string;
   seoDefaultDescription: string;

@@ -4,8 +4,8 @@ import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import JsonLd from "@/components/seo/JsonLd";
-import { fetchAllTopics, fetchTopicStats } from "@/lib/data";
-import { getTextureBySlug, getThumbSrcSet } from "@/lib/textures";
+import { getPrintSources } from "@/components/ui/TexturePrint";
+import { fetchAllTopics, fetchSiteSettings, fetchTopicStats } from "@/lib/data";
 import {
   formatDisplayDate,
   generateBreadcrumbJsonLd,
@@ -32,7 +32,10 @@ export const metadata: Metadata = {
 };
 
 export default async function TopicsPage() {
-  const allTopics = await fetchAllTopics();
+  const [settings, allTopics] = await Promise.all([
+    fetchSiteSettings(),
+    fetchAllTopics(),
+  ]);
   const topicStatsList = await Promise.all(
     allTopics.map((topic) => fetchTopicStats(topic.slug))
   );
@@ -77,8 +80,7 @@ export default async function TopicsPage() {
                 Topics
               </h1>
               <p className="font-serif text-lead text-muted mt-0 mb-6 max-w-[26em]">
-                Six focused shelves, one for each practical part of working,
-                automating, and getting paid online from Kenya.
+                {settings.topicsIntro}
               </p>
               <Link href="/insights" className="btn-action-secondary">
                 <span>Search all insights</span>
@@ -91,7 +93,7 @@ export default async function TopicsPage() {
             <div className="bod">
               <div className="border-t border-line">
                 {allTopics.map((topic) => {
-                  const texture = getTextureBySlug(topic.textureSlug);
+                  const thumb = getPrintSources(topic.print, topic.textureSlug);
                   const stats = statsBySlug.get(topic.slug) ?? {
                     count: 0,
                     lastChecked: null,
@@ -102,28 +104,30 @@ export default async function TopicsPage() {
                       href={`/topics/${topic.slug}`}
                       className="topic-row-link"
                     >
-                      {texture && (
+                      {thumb && (
                         <picture className="flex-shrink-0">
-                          <source
-                            type="image/avif"
-                            srcSet={getThumbSrcSet(texture.slug, "avif")}
-                            sizes="72px"
-                          />
+                          {thumb.thumbAvifSrcSet && (
+                            <source
+                              type="image/avif"
+                              srcSet={thumb.thumbAvifSrcSet}
+                              sizes="72px"
+                            />
+                          )}
                           <source
                             type="image/webp"
-                            srcSet={getThumbSrcSet(texture.slug, "webp")}
+                            srcSet={thumb.thumbWebpSrcSet}
                             sizes="72px"
                           />
                           <img
-                            src={`/textures/${texture.slug}-144.webp`}
-                            alt={texture.alt}
+                            src={thumb.thumbFallbackSrc}
+                            alt={thumb.alt}
                             width={72}
                             height={96}
                             loading="lazy"
                             className="topic-thumb"
                             style={{
-                              objectPosition: texture.objectPosition,
-                              backgroundColor: texture.averageColor,
+                              objectPosition: thumb.objectPosition,
+                              backgroundColor: thumb.averageColor,
                             }}
                           />
                         </picture>

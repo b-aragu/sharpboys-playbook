@@ -2,7 +2,13 @@
 
 import { useEffect, useRef } from "react";
 
-export default function HomeSearchInput() {
+interface HomeSearchInputProps {
+  placeholder?: string;
+}
+
+export default function HomeSearchInput({
+  placeholder = "Search the playbook",
+}: HomeSearchInputProps) {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -38,7 +44,7 @@ export default function HomeSearchInput() {
           id="home-search-input"
           name="q"
           type="search"
-          placeholder="Search the playbook"
+          placeholder={placeholder}
           autoComplete="off"
           className="flex-1 min-w-0 border-0 bg-transparent font-sans font-normal text-[17px] text-ink placeholder:text-muted py-1 focus:outline-none"
         />

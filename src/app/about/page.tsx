@@ -5,6 +5,7 @@ import SiteFooter from "@/components/layout/SiteFooter";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import TexturePrint from "@/components/ui/TexturePrint";
 import JsonLd from "@/components/seo/JsonLd";
+import { fetchSiteSettings } from "@/lib/data";
 import {
   generateBreadcrumbJsonLd,
   generateDefinedTermJsonLd,
@@ -29,7 +30,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const settings = await fetchSiteSettings();
+
   return (
     <>
       <JsonLd
@@ -58,6 +61,7 @@ export default function AboutPage() {
             <aside className="lab lab-sticky">
               <TexturePrint
                 slug="sisal"
+                print={settings.aboutPrint}
                 priority
                 sizes="(max-width: 899px) 100vw, 38vw"
               />
@@ -73,8 +77,7 @@ export default function AboutPage() {
 
               <div className="article-content">
                 <p className="text-lead border border-line border-l-4 border-l-seal bg-paper-deep/70 p-5">
-                  Sharp Boys Playbook is an independent field library written
-                  and checked from Nairobi.
+                  {settings.aboutLead}
                 </p>
 
                 <p>
@@ -89,20 +92,14 @@ export default function AboutPage() {
                 <dl className="border-y border-line py-6 my-6 space-y-5">
                   <div>
                     <dt className="font-serif text-[26px] text-ink">
-                      sharp boys{" "}
+                      {settings.termWord}{" "}
                       <span className="font-serif italic text-[18px] text-muted">
-                        /ʃɑːp bɔɪz/ noun, plural, Kenyan slang
+                        {settings.termPronunciation}
                       </span>
                     </dt>
                     <dd className="m-0 mt-3 space-y-2">
-                      <p className="m-0">
-                        1. People who move smart: they spot the opening before
-                        the crowd does, and test it before they tell anyone.
-                      </p>
-                      <p className="m-0">
-                        2. Kenyans who test what works in AI, remote work, and
-                        automation on the ground, then write it down clearly.
-                      </p>
+                      <p className="m-0">1. {settings.termDefinitionOne}</p>
+                      <p className="m-0">2. {settings.termDefinitionTwo}</p>
                     </dd>
                   </div>
                   <div>
@@ -113,8 +110,7 @@ export default function AboutPage() {
                       </span>
                     </dt>
                     <dd className="m-0 mt-2">
-                      A written record of what actually works: tried, dated, and
-                      kept here for anyone to read.
+                      {settings.playbookNounDescription}
                     </dd>
                   </div>
                 </dl>
@@ -140,11 +136,11 @@ export default function AboutPage() {
                   Kenyan print artwork across the site comes from{" "}
                   <em>Textures of Kenya</em> by{" "}
                   <a
-                    href="https://x.com/MohaBiG"
+                    href={settings.artworkCreditUrl || "https://x.com/MohaBiG"}
                     target="_blank"
                     rel="noopener"
                   >
-                    @MohaBiG
+                    {settings.artworkCreditHandle || "@MohaBiG"}
                   </a>{" "}
                   on X.
                 </p>

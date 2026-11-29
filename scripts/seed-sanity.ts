@@ -1,7 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import sharp from "sharp";
 import { createClient } from "next-sanity";
+import manifest from "../content/texture-manifest.json";
 import { insights } from "../src/lib/insights";
 import { topics } from "../src/lib/topics";
 
@@ -221,6 +223,22 @@ function htmlToPortableText(html: string): Record<string, unknown>[] {
   return blocks;
 }
 
+async function resolveSourceImageBuffer(slug: string): Promise<Buffer> {
+  const candidates = [
+    path.resolve(process.cwd(), `assets/textures-original/${slug}.png`),
+    path.resolve(process.cwd(), `assets/textures-preview/${slug}.png`),
+    path.resolve(process.cwd(), `public/textures/${slug}-540.webp`),
+  ];
+  const file = candidates.find((p) => fs.existsSync(p));
+  if (!file) {
+    throw new Error(`No source texture found for slug: ${slug}`);
+  }
+  return sharp(file)
+    .resize({ width: 1080, withoutEnlargement: true })
+    .webp({ quality: 86 })
+    .toBuffer();
+}
+
 async function main() {
   loadEnvFile(path.resolve(process.cwd(), ".env.local"));
 
@@ -240,20 +258,74 @@ async function main() {
     apiVersion: "2025-01-01",
     token,
     useCdn: false,
+    timeout: 60000,
   });
 
-  console.log(`Seeding Sanity project ${projectId} (${dataset})...`);
+  console.log(`Syncing Sanity assets and content to ${projectId} (${dataset})...`);
 
-  // Pass 1: Topics + Insights (without cross-insight references yet)
+  // Step 1: Upload all 12 Kenyan print assets to Sanity CDN (idempotent by filename)
+  const existingAssets = await client.fetch<
+    { _id: string; originalFilename?: string }[]
+  >(`*[_type == "sanity.imageAsset"]{_id, originalFilename}`);
+  const assetByFilename = new Map(
+    existingAssets
+      .filter((a) => a.originalFilename)
+      .map((a) => [a.originalFilename as string, a._id])
+  );
+
+  const printTx = client.transaction();
+  const printIdBySlug = new Map<string, string>();
+
+  for (const tex of manifest.textures) {
+    const filename = `kenya-${tex.slug}.webp`;
+    let assetId = assetByFilename.get(filename);
+    if (!assetId) {
+      console.log(`Uploading ${filename} to Sanity image CDN...`);
+      const buf = await resolveSourceImageBuffer(tex.slug);
+      const uploaded = await client.assets.upload("image", buf, {
+        filename,
+        contentType: "image/webp",
+      });
+      assetId = uploaded._id;
+    }
+
+    const printDocId = `print-${tex.slug}`;
+    printIdBySlug.set(tex.slug, printDocId);
+
+    printTx.createOrReplace({
+      _id: printDocId,
+      _type: "editorialPrint",
+      title: tex.title,
+      slug: { _type: "slug", current: tex.slug },
+      image: {
+        _type: "image",
+        asset: { _type: "reference", _ref: assetId },
+        alt: tex.alt,
+      },
+      objectPosition: tex.objectPosition,
+      averageColor: tex.averageColor,
+      credit: "@MohaBiG on X",
+      use: tex.use,
+    });
+  }
+
+  await printTx.commit();
+  console.log(`Synced ${manifest.textures.length} editorialPrint documents with Sanity CDN assets.`);
+
+  // Step 2: Sync Topics (linking each topic to its Sanity editorialPrint) + Insights
   const tx1 = client.transaction();
 
   for (const topic of topics) {
+    const printRef = printIdBySlug.get(topic.textureSlug);
     tx1.createOrReplace({
       _id: `topic-${topic.slug}`,
       _type: "topic",
       title: topic.title,
       slug: { _type: "slug", current: topic.slug },
       description: topic.description,
+      ...(printRef
+        ? { print: { _type: "reference", _ref: printRef } }
+        : {}),
       textureSlug: topic.textureSlug,
       order: topic.order,
     });
@@ -261,6 +333,10 @@ async function main() {
 
   for (const insight of insights) {
     const body = htmlToPortableText(insight.content);
+    const overrideRef = insight.textureOverride
+      ? printIdBySlug.get(insight.textureOverride)
+      : undefined;
+
     const doc = {
       _id: `insight-${insight.slug}`,
       _type: "insight",
@@ -274,6 +350,9 @@ async function main() {
       publishedAt: insight.publishedAt,
       lastChecked: insight.lastChecked,
       readingTime: Number.parseInt(insight.readingTime, 10) || 5,
+      ...(overrideRef
+        ? { coverPrint: { _type: "reference", _ref: overrideRef } }
+        : {}),
       ...(insight.textureOverride
         ? { textureOverride: insight.textureOverride }
         : {}),
@@ -310,9 +389,9 @@ async function main() {
   }
 
   await tx1.commit();
-  console.log(`Created/updated ${topics.length} topics and ${insights.length} insights.`);
+  console.log(`Synced ${topics.length} topics and ${insights.length} insights.`);
 
-  // Pass 2: Related references + Site Settings singleton
+  // Step 3: Patch related insight refs + Full dynamic Site Settings singleton
   const validSlugs = new Set(insights.map((i) => i.slug));
   const tx2 = client.transaction();
 
@@ -331,52 +410,85 @@ async function main() {
   }
 
   const startHereSlugs = [
-    "evaluate-online-opportunity-before-applying",
-    "mpesa-to-usd-platforms-kenya",
     "how-to-find-legitimate-remote-jobs-kenya",
-    "best-ai-video-generators-kenya-2025",
-    "free-automation-tools-small-business-kenya",
+    "ai-video-creation-limited-hardware",
+    "automate-repetitive-emails",
+    "evaluate-online-opportunity-before-applying",
+    "how-money-reaches-kenya-sample-guide",
   ].filter((s) => validSlugs.has(s));
+
+  const refPrint = (slug: string) => ({
+    _type: "reference",
+    _ref: `print-${slug}`,
+  });
 
   tx2.createOrReplace({
     _id: "siteSettings",
     _type: "siteSettings",
     siteName: "Sharp Boys Playbook",
-    tagline: "Field notes on modern work",
-    kicker: "Nairobi · Field Notes · Vol. 04",
-    heroTitle: "Tools, craft, and remote work — checked against Kenyan reality.",
-    heroDescription:
-      "Practical field notes on AI workflows, M-Pesa and USD payouts, freelancing, and the hardware that survives a real week of work in Nairobi.",
+    tagline:
+      "A written record of what actually works: tried, dated, and kept here for anyone to read.",
+    termWord: "sharp boys",
+    termPronunciation: "/ʃɑːp bɔɪz/  noun, plural, Kenyan slang",
+    termDefinitionOne:
+      "People who move smart: they spot the opening before the crowd does, and test it before they tell anyone.",
+    termDefinitionTwo:
+      "Kenyans who test what works in AI, remote work, and automation on the ground, then write it down clearly.",
+    termExampleQuote:
+      "“Huyo ni sharp. He tested the payout first, then wrote it all down.”",
+    playbookNounDescription:
+      "A written record of what actually works: tried, dated, and kept here for anyone to read.",
     searchPlaceholder: "Search field notes, tools, M-Pesa, Starlink...",
-    ctaPrimaryLabel: "Start here",
-    ctaPrimaryHref: "/start-here",
-    ctaSecondaryLabel: "Browse topics",
-    ctaSecondaryHref: "/topics",
+    ctaPrimaryLabel: "Open the playbook",
+    ctaPrimaryHref: "/insights",
+    heroPrint: refPrint("kericho-from-above"),
+    methodHeading: "Every insight carries the date it was last checked.",
+    methodSummary:
+      "Where a figure isn’t tested directly, we say so and link to its primary source. Older notes are re-checked or flagged so you never act on stale facts without knowing it.",
+    methodPrint: refPrint("kisii-stonework"),
+    insightsIntro:
+      "Filter every published field note by topic or keyword—payments, AI workflows, automation, remote platforms, and verification checks.",
+    insightsPrint: refPrint("kitengela-glass"),
+    topicsIntro:
+      "Six focused shelves, one for each practical part of working, automating, and getting paid online from Kenya.",
+    startHereLead:
+      "Sharp Boys Playbook is a written record of what actually works in AI, remote work, and automation from Kenya—tested, dated, and kept short on purpose.",
     startHereIntro:
-      "Five notes in order. Read these first to understand what holds up in Kenyan payments, hardware, AI tooling, and remote income before browsing the full archive.",
+      "If this is your first visit, read these foundational entries in order before you apply to a platform or pay for any tool.",
     startHereOrder: startHereSlugs.map((s) => ({
       _type: "reference",
       _key: key("sh"),
       _ref: `insight-${s}`,
     })),
-    colophonNote:
-      "Independent Kenyan field publication on tools, workflows, and remote work. Source-verified, static-first, zero tracking.",
-    xUrl: "https://x.com/sharpboyske",
-    githubUrl: "https://github.com/sharpboys-ke",
-    contactEmail: "hello@sharpboys.com",
-    seoDefaultTitle: "Sharp Boys Playbook — Field notes on modern work in Kenya",
+    startHerePrint: refPrint("kisii-stonework"),
+    aboutLead:
+      "Sharp Boys Playbook is an independent field library written and checked from Nairobi.",
+    aboutPrint: refPrint("sisal"),
+    methodPagePrint: refPrint("lake-magadi"),
+    notFoundPrint: refPrint("turkana-volcanic-stone"),
+    artworkCreditHandle: "@MohaBiG",
+    artworkCreditUrl: "https://x.com/MohaBiG",
+    colophonNote: "Results vary; nothing here is financial advice.",
+    xUrl: "https://x.com/sharpboysplaybook",
+    githubUrl: "https://github.com/sharpboysplaybook",
+    linkedinUrl: "https://linkedin.com/company/sharpboysplaybook",
+    contactEmail: "hello@sharpboysplaybook.com",
+    seoDefaultTitle:
+      "Sharp Boys Playbook — What actually works in AI & remote work",
     seoDefaultDescription:
-      "Field-tested notes on AI workflows, M-Pesa & USD payouts, remote work, and hardware — checked against Kenyan reality.",
+      "A written record of what actually works in AI, remote work, and automation for Kenyans. Tried, dated, and verified on the ground.",
   });
 
   await tx2.commit();
 
   const counts = await client.fetch(`{
+    "imageAssets": count(*[_type == "sanity.imageAsset"]),
+    "editorialPrints": count(*[_type == "editorialPrint"]),
     "topics": count(*[_type == "topic"]),
     "insights": count(*[_type == "insight"]),
     "siteSettings": count(*[_type == "siteSettings"])
   }`);
-  console.log("Sanity verification counts:", counts);
+  console.log("Final Sanity counts:", counts);
 }
 
 main().catch((err) => {

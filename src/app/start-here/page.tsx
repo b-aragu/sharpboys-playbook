@@ -79,6 +79,7 @@ export default async function StartHerePage() {
             <aside className="lab lab-sticky">
               <TexturePrint
                 slug="kisii-stonework"
+                print={settings.startHerePrint}
                 priority
                 sizes="(max-width: 899px) 100vw, 38vw"
               />
@@ -92,9 +93,7 @@ export default async function StartHerePage() {
                 Start here
               </h1>
               <p className="font-serif text-lead text-ink mt-0 mb-6 max-w-[34em]">
-                Sharp Boys Playbook is a written record of what actually works
-                in AI, remote work, and automation from Kenya—tested, dated, and
-                kept short on purpose.
+                {settings.startHereLead}
               </p>
               <p className="font-serif text-body text-muted mt-0 mb-12 max-w-[34em]">
                 {settings.startHereIntro}

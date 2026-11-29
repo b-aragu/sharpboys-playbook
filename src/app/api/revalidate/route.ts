@@ -58,6 +58,12 @@ export async function POST(req: NextRequest) {
     } else if (body._type === "siteSettings") {
       revalidateTag("siteSettings", "max");
       revalidated.push("siteSettings");
+    } else if (body._type === "editorialPrint") {
+      revalidateTag("editorialPrints", "max");
+      revalidateTag("siteSettings", "max");
+      revalidateTag("topics", "max");
+      revalidateTag("insights", "max");
+      revalidated.push("editorialPrints", "siteSettings", "topics", "insights");
     }
 
     return NextResponse.json({

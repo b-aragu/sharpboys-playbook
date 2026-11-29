@@ -46,14 +46,14 @@ export default async function SiteFooter() {
         <p className="max-w-[34em] leading-relaxed m-0">
           Textures of Kenya artwork by{" "}
           <a
-            href="https://x.com/MohaBiG"
+            href={settings.artworkCreditUrl || "https://x.com/MohaBiG"}
             target="_blank"
             rel="noopener"
             className="text-ink underline decoration-ochre/70 underline-offset-4 decoration-1 hover:text-seal hover:decoration-seal"
           >
-            @MohaBiG on X
+            {settings.artworkCreditHandle || "@MohaBiG"} on X
           </a>
-          . Results vary; nothing here is financial advice.
+          . {settings.colophonNote}
         </p>
       </div>
     </footer>

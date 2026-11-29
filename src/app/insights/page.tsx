@@ -9,7 +9,11 @@ import InsightsExplorer, {
   type ExplorerInsightItem,
 } from "@/components/insights/InsightsExplorer";
 import JsonLd from "@/components/seo/JsonLd";
-import { fetchAllInsights, fetchAllTopics } from "@/lib/data";
+import {
+  fetchAllInsights,
+  fetchAllTopics,
+  fetchSiteSettings,
+} from "@/lib/data";
 import {
   formatDisplayDate,
   generateBreadcrumbJsonLd,
@@ -36,7 +40,8 @@ export const metadata: Metadata = {
 };
 
 export default async function InsightsPage() {
-  const [allInsights, allTopics] = await Promise.all([
+  const [settings, allInsights, allTopics] = await Promise.all([
+    fetchSiteSettings(),
     fetchAllInsights(),
     fetchAllTopics(),
   ]);
@@ -86,6 +91,7 @@ export default async function InsightsPage() {
             <aside className="lab lab-sticky">
               <TexturePrint
                 slug="kitengela-glass"
+                print={settings.insightsPrint}
                 priority
                 sizes="(max-width: 899px) 100vw, 38vw"
               />
@@ -99,9 +105,7 @@ export default async function InsightsPage() {
                 Insights
               </h1>
               <p className="font-serif text-lead text-muted mt-0 mb-10 max-w-[34em]">
-                Filter every published field note by topic or keyword—payments,
-                AI workflows, automation, remote platforms, and verification
-                checks.
+                {settings.insightsIntro}
               </p>
 
               <Suspense fallback={<InsightsIndexList items={items} />}>

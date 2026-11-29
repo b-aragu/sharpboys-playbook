@@ -2,8 +2,11 @@ import Link from "next/link";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
 import TexturePrint from "@/components/ui/TexturePrint";
+import { fetchSiteSettings } from "@/lib/data";
 
-export default function NotFound() {
+export default async function NotFound() {
+  const settings = await fetchSiteSettings();
+
   return (
     <>
       <SiteHeader />
@@ -13,6 +16,7 @@ export default function NotFound() {
             <div className="lab">
               <TexturePrint
                 slug="turkana-volcanic-stone"
+                print={settings.notFoundPrint}
                 priority
                 sizes="(max-width: 899px) 100vw, 38vw"
               />

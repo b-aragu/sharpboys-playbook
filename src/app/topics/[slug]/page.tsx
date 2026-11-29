@@ -103,6 +103,7 @@ export default async function TopicPage({ params }: Props) {
             <aside className="lab lab-sticky">
               <TexturePrint
                 slug={topic.textureSlug}
+                print={topic.print}
                 priority
                 sizes="(max-width: 899px) 100vw, 38vw"
               />

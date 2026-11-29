@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
-import TexturePrint from "@/components/ui/TexturePrint";
+import TexturePrint, { getPrintSources } from "@/components/ui/TexturePrint";
 import Seal from "@/components/ui/Seal";
 import HomeSearchInput from "@/components/home/HomeSearchInput";
 import JsonLd from "@/components/seo/JsonLd";
@@ -10,9 +10,9 @@ import {
   fetchAllTopics,
   fetchLatestInsights,
   fetchMostRecentCheckDate,
+  fetchSiteSettings,
   fetchTopicStats,
 } from "@/lib/data";
-import { getTextureBySlug, getThumbSrcSet } from "@/lib/textures";
 import {
   formatDisplayDate,
   generateOrganizationJsonLd,
@@ -37,7 +37,8 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [latestInsights, allTopics, mostRecentCheck] = await Promise.all([
+  const [settings, latestInsights, allTopics, mostRecentCheck] = await Promise.all([
+    fetchSiteSettings(),
     fetchLatestInsights(5),
     fetchAllTopics(),
     fetchMostRecentCheckDate(),
@@ -57,11 +58,12 @@ export default async function HomePage() {
       <SiteHeader />
       <main id="main-content" className="flex-1">
         <div className="container-main">
-          {/* Hero: Kericho print (left 38%) + sharp boys dictionary entry (right) */}
+          {/* Hero: Kenyan Print (left 38%) + dictionary entry (right) */}
           <section className="inspo-hero animate-enter">
             <div className="print">
               <TexturePrint
                 slug="kericho-from-above"
+                print={settings.heroPrint}
                 priority
                 sizes="(max-width: 899px) 100vw, 38vw"
               />
@@ -69,30 +71,19 @@ export default async function HomePage() {
 
             <div className="entry">
               <h1 className="font-serif font-normal text-display text-ink m-0">
-                sharp boys
+                {settings.termWord}
               </h1>
               <p className="font-serif italic text-[22px] leading-[1.4] text-muted mt-6 mb-10">
-                /ʃɑːp bɔɪz/ &nbsp;noun, plural, Kenyan slang
+                {settings.termPronunciation}
               </p>
 
               <ol className="font-serif m-0 pl-7 max-w-[34em] text-lead list-decimal">
-                <li className="pl-2 mb-5">
-                  People who{" "}
-                  <span className="underline decoration-seal decoration-2 underline-offset-[7px]">
-                    move smart
-                  </span>
-                  : they spot the opening before the crowd does, and test it
-                  before they tell anyone.
-                </li>
-                <li className="pl-2 mb-5">
-                  Kenyans who test what works in AI, remote work, and
-                  automation on the ground, then write it down clearly.
-                </li>
+                <li className="pl-2 mb-5">{settings.termDefinitionOne}</li>
+                <li className="pl-2 mb-5">{settings.termDefinitionTwo}</li>
               </ol>
 
               <p className="font-serif italic text-[20px] leading-[1.5] text-muted max-w-[34em] mt-2 mb-10">
-                &ldquo;Huyo ni sharp. He tested the payout first, then wrote it
-                all down.&rdquo;
+                {settings.termExampleQuote}
               </p>
 
               <div className="pt-6 mb-12 border-t border-line max-w-[34em]">
@@ -103,19 +94,21 @@ export default async function HomePage() {
                   <span className="font-sans text-small text-muted">noun</span>
                 </p>
                 <p className="font-serif text-[18px] leading-[1.6] text-muted m-0">
-                  A written record of what actually works: tried, dated, and
-                  kept here for anyone to read.
+                  {settings.playbookNounDescription}
                 </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
-                <Link href="/insights" className="btn-action">
-                  <span>Open the playbook</span>
+                <Link
+                  href={settings.ctaPrimaryHref || "/insights"}
+                  className="btn-action"
+                >
+                  <span>{settings.ctaPrimaryLabel || "Open the playbook"}</span>
                   <span aria-hidden="true" className="nav-arrow">
                     &rarr;
                   </span>
                 </Link>
-                <HomeSearchInput />
+                <HomeSearchInput placeholder={settings.searchPlaceholder} />
               </div>
             </div>
           </section>
@@ -199,7 +192,7 @@ export default async function HomePage() {
             <div className="bod">
               <div className="border-t border-line">
                 {allTopics.map((topic) => {
-                  const texture = getTextureBySlug(topic.textureSlug);
+                  const thumb = getPrintSources(topic.print, topic.textureSlug);
                   const stats = statsBySlug.get(topic.slug) ?? {
                     count: 0,
                     lastChecked: null,
@@ -210,28 +203,30 @@ export default async function HomePage() {
                       href={`/topics/${topic.slug}`}
                       className="topic-row-link"
                     >
-                      {texture && (
+                      {thumb && (
                         <picture className="flex-shrink-0">
-                          <source
-                            type="image/avif"
-                            srcSet={getThumbSrcSet(texture.slug, "avif")}
-                            sizes="72px"
-                          />
+                          {thumb.thumbAvifSrcSet && (
+                            <source
+                              type="image/avif"
+                              srcSet={thumb.thumbAvifSrcSet}
+                              sizes="72px"
+                            />
+                          )}
                           <source
                             type="image/webp"
-                            srcSet={getThumbSrcSet(texture.slug, "webp")}
+                            srcSet={thumb.thumbWebpSrcSet}
                             sizes="72px"
                           />
                           <img
-                            src={`/textures/${texture.slug}-144.webp`}
-                            alt={texture.alt}
+                            src={thumb.thumbFallbackSrc}
+                            alt={thumb.alt}
                             width={72}
                             height={96}
                             loading="lazy"
                             className="topic-thumb"
                             style={{
-                              objectPosition: texture.objectPosition,
-                              backgroundColor: texture.averageColor,
+                              objectPosition: thumb.objectPosition,
+                              backgroundColor: thumb.averageColor,
                             }}
                           />
                         </picture>
@@ -276,6 +271,7 @@ export default async function HomePage() {
             <div className="lab">
               <TexturePrint
                 slug="kisii-stonework"
+                print={settings.methodPrint}
                 sizes="(max-width: 899px) 100vw, 420px"
                 className="max-w-[420px]"
               />
@@ -289,12 +285,10 @@ export default async function HomePage() {
                 id="method-preview-heading"
                 className="font-serif font-normal text-h1 text-ink mt-0 mb-6"
               >
-                Every insight carries the date it was last checked.
+                {settings.methodHeading}
               </h2>
               <p className="font-serif text-[20px] leading-[1.65] text-ink mt-0 mb-6">
-                Where a figure isn&rsquo;t tested directly, we say so and link to
-                its primary source. Older notes are re-checked or flagged so
-                you never act on stale facts without knowing it.
+                {settings.methodSummary}
               </p>
               <p className="mt-0 mb-8 flex items-center gap-2.5 text-[15px] text-muted">
                 <Seal size="sm" decorative />

@@ -3,43 +3,67 @@ import type { PortableTextBlock } from "@portabletext/react";
 import { client } from "@/sanity/lib/client";
 import {
   INSIGHTS_QUERY,
+  PRINTS_QUERY,
   SITE_SETTINGS_QUERY,
   TOPICS_QUERY,
 } from "@/sanity/lib/queries";
 import { insights as localInsights, stripHtmlToMarkdown } from "@/lib/insights";
 import { topics as localTopics } from "@/lib/topics";
 import { slugifyHeading } from "@/lib/site";
-import type { Insight, SiteSettingsData, Topic } from "@/lib/types";
+import type {
+  EditorialPrint,
+  Insight,
+  SiteSettingsData,
+  Topic,
+} from "@/lib/types";
 
 export const DEFAULT_SITE_SETTINGS: SiteSettingsData = {
   siteName: "Sharp Boys Playbook",
-  tagline: "Field notes on modern work",
-  kicker: "Nairobi · Field Notes · Vol. 04",
-  heroTitle: "Tools, craft, and remote work — checked against Kenyan reality.",
-  heroDescription:
-    "Practical field notes on AI workflows, M-Pesa and USD payouts, freelancing, and the hardware that survives a real week of work in Nairobi.",
-  searchPlaceholder: "Search field notes, tools, M-Pesa, Starlink...",
-  ctaPrimaryLabel: "Start here",
-  ctaPrimaryHref: "/start-here",
-  ctaSecondaryLabel: "Browse topics",
-  ctaSecondaryHref: "/topics",
+  tagline:
+    "A written record of what actually works: tried, dated, and kept here for anyone to read.",
+  termWord: "sharp boys",
+  termPronunciation: "/ʃɑːp bɔɪz/  noun, plural, Kenyan slang",
+  termDefinitionOne:
+    "People who move smart: they spot the opening before the crowd does, and test it before they tell anyone.",
+  termDefinitionTwo:
+    "Kenyans who test what works in AI, remote work, and automation on the ground, then write it down clearly.",
+  termExampleQuote:
+    "“Huyo ni sharp. He tested the payout first, then wrote it all down.”",
+  playbookNounDescription:
+    "A written record of what actually works: tried, dated, and kept here for anyone to read.",
+  searchPlaceholder: "Search the playbook",
+  ctaPrimaryLabel: "Open the playbook",
+  ctaPrimaryHref: "/insights",
+  methodHeading: "Every insight carries the date it was last checked.",
+  methodSummary:
+    "Where a figure isn’t tested directly, we say so and link to its primary source. Older notes are re-checked or flagged so you never act on stale facts without knowing it.",
+  insightsIntro:
+    "Filter every published field note by topic or keyword—payments, AI workflows, automation, remote platforms, and verification checks.",
+  topicsIntro:
+    "Six focused shelves, one for each practical part of working, automating, and getting paid online from Kenya.",
+  startHereLead:
+    "Sharp Boys Playbook is a written record of what actually works in AI, remote work, and automation from Kenya—tested, dated, and kept short on purpose.",
   startHereIntro:
-    "Five notes in order. Read these first to understand what holds up in Kenyan payments, hardware, AI tooling, and remote income before browsing the full archive.",
+    "If this is your first visit, read these foundational entries in order before you apply to a platform or pay for any tool.",
   startHereSlugs: [
-    "evaluate-online-opportunity-before-applying",
-    "mpesa-to-usd-platforms-kenya",
     "how-to-find-legitimate-remote-jobs-kenya",
-    "best-ai-video-generators-kenya-2025",
-    "free-automation-tools-small-business-kenya",
+    "ai-video-creation-limited-hardware",
+    "automate-repetitive-emails",
+    "evaluate-online-opportunity-before-applying",
+    "how-money-reaches-kenya-sample-guide",
   ],
-  colophonNote:
-    "Independent Kenyan field publication on tools, workflows, and remote work. Source-verified, static-first, zero tracking.",
-  xUrl: "https://x.com/sharpboyske",
-  githubUrl: "https://github.com/sharpboys-ke",
-  contactEmail: "hello@sharpboys.com",
-  seoDefaultTitle: "Sharp Boys Playbook — Field notes on modern work in Kenya",
+  aboutLead:
+    "Sharp Boys Playbook is an independent field library written and checked from Nairobi.",
+  artworkCreditHandle: "@MohaBiG",
+  artworkCreditUrl: "https://x.com/MohaBiG",
+  colophonNote: "Results vary; nothing here is financial advice.",
+  xUrl: "https://x.com/sharpboysplaybook",
+  githubUrl: "https://github.com/sharpboysplaybook",
+  linkedinUrl: "https://linkedin.com/company/sharpboysplaybook",
+  contactEmail: "hello@sharpboysplaybook.com",
+  seoDefaultTitle: "Sharp Boys Playbook — What actually works in AI & remote work",
   seoDefaultDescription:
-    "Field-tested notes on AI workflows, M-Pesa & USD payouts, remote work, and hardware — checked against Kenyan reality.",
+    "A written record of what actually works in AI, remote work, and automation for Kenyans. Tried, dated, and verified on the ground.",
 };
 
 interface RawSanityInsight {
@@ -47,11 +71,12 @@ interface RawSanityInsight {
   title?: string | null;
   takeaway?: string | null;
   body?: PortableTextBlock[] | null;
-  topic?: Topic | null;
+  topic?: (Topic & { print?: EditorialPrint | null }) | null;
   publishedAt?: string | null;
   lastChecked?: string | null;
   readingTime?: number | string | null;
   textureOverride?: string | null;
+  coverPrint?: EditorialPrint | null;
   tweetUrl?: string | null;
   sources?: Insight["sources"] | null;
   faq?: Insight["faq"] | null;
@@ -182,13 +207,15 @@ function normalizeSanityInsight(raw: RawSanityInsight): Insight | null {
       slug: raw.topic.slug,
       title: raw.topic.title,
       description: raw.topic.description,
-      textureSlug: raw.topic.textureSlug,
+      textureSlug: raw.topic.textureSlug || raw.topic.print?.slug || "ngong-wind",
       order: raw.topic.order ?? 1,
+      print: raw.topic.print || undefined,
     },
     publishedAt: raw.publishedAt || fallback?.publishedAt || "2025-01-01",
     lastChecked: raw.lastChecked || raw.publishedAt || "2025-01-01",
     readingTime,
-    textureOverride: raw.textureOverride || undefined,
+    textureOverride: raw.textureOverride || raw.coverPrint?.slug || undefined,
+    coverPrint: raw.coverPrint || undefined,
     tweetUrl: raw.tweetUrl || undefined,
     sources: Array.isArray(raw.sources)
       ? raw.sources.map((s) => ({
@@ -200,7 +227,9 @@ function normalizeSanityInsight(raw: RawSanityInsight): Insight | null {
       : [],
     faq: Array.isArray(raw.faq) && raw.faq.length > 0 ? raw.faq : undefined,
     relatedSlugs: Array.isArray(raw.relatedSlugs)
-      ? raw.relatedSlugs.filter((s): s is string => typeof s === "string" && s.length > 0)
+      ? raw.relatedSlugs.filter(
+          (s): s is string => typeof s === "string" && s.length > 0
+        )
       : [],
     tags: Array.isArray(raw.tags) ? raw.tags : [],
     status: raw.status || "published",
@@ -209,6 +238,22 @@ function normalizeSanityInsight(raw: RawSanityInsight): Insight | null {
     seoTitle: raw.seoTitle || undefined,
     seoDescription: raw.seoDescription || undefined,
   };
+}
+
+export async function fetchAllPrints(): Promise<EditorialPrint[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("editorialPrints");
+
+  if (!client) return [];
+
+  try {
+    const data = await client.fetch<EditorialPrint[] | null>(PRINTS_QUERY);
+    return Array.isArray(data) ? data.filter((p) => Boolean(p?.slug)) : [];
+  } catch (err) {
+    console.warn("Sanity fetchAllPrints fallback:", err);
+    return [];
+  }
 }
 
 export async function fetchSiteSettings(): Promise<SiteSettingsData> {
@@ -226,7 +271,9 @@ export async function fetchSiteSettings(): Promise<SiteSettingsData> {
     return {
       ...DEFAULT_SITE_SETTINGS,
       ...Object.fromEntries(
-        Object.entries(data).filter(([, value]) => value !== null && value !== undefined && value !== "")
+        Object.entries(data).filter(
+          ([, value]) => value !== null && value !== undefined && value !== ""
+        )
       ),
       startHereSlugs:
         Array.isArray(data.startHereSlugs) && data.startHereSlugs.length > 0
@@ -244,17 +291,20 @@ export async function fetchAllTopics(): Promise<Topic[]> {
   cacheLife("hours");
   cacheTag("topics");
 
-  if (!client) {
-    return [...localTopics].sort((a, b) => a.order - b.order);
-  }
-
-  try {
-    const data = await client.fetch<Topic[] | null>(TOPICS_QUERY);
-    if (Array.isArray(data) && data.length > 0) {
-      return [...data].sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+  if (client) {
+    try {
+      const data = await client.fetch<Topic[] | null>(TOPICS_QUERY);
+      if (Array.isArray(data) && data.length > 0) {
+        return [...data]
+          .map((t) => ({
+            ...t,
+            textureSlug: t.textureSlug || t.print?.slug || "ngong-wind",
+          }))
+          .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+      }
+    } catch (err) {
+      console.warn("Sanity fetchAllTopics fallback:", err);
     }
-  } catch (err) {
-    console.warn("Sanity fetchAllTopics fallback:", err);
   }
 
   return [...localTopics].sort((a, b) => a.order - b.order);

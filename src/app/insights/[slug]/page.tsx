@@ -323,6 +323,7 @@ export default async function InsightPage({ params }: Props) {
                 {/* Slim 21/9 topic print banner */}
                 <TexturePrint
                   slug={textureSlug}
+                  print={insight.coverPrint || insight.topic.print}
                   variant="banner"
                   priority
                   sizes="(max-width: 899px) 100vw, 650px"

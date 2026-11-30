@@ -88,7 +88,7 @@ console.log("wrote .open-next/_worker.js");
 // Generate _routes.json so Cloudflare Pages serves static assets directly from CDN.
 const excludes = new Set(["/_next/static/*"]);
 for (const entry of fs.readdirSync(assetsDir, { withFileTypes: true })) {
-  if (entry.name === "_next" || entry.name === "BUILD_ID") continue;
+  if (entry.name === "_next" || entry.name === "BUILD_ID" || entry.name.endsWith(".html")) continue;
   excludes.add(entry.isDirectory() ? `/${entry.name}/*` : `/${entry.name}`);
 }
 

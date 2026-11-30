@@ -8,6 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "cf-build": "opennextjs-cloudflare build",
+    "cf-preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "cf-deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf-typegen": "wrangler types",
     "optimize-textures": "node scripts/optimize-textures.mjs",
     "sanity:dev": "sanity dev",
     "sanity:build": "sanity build",
@@ -27,6 +31,7 @@
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.20.19",
     "@sanity/eslint-config-studio": "^5.0.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
@@ -38,7 +43,8 @@
     "sanity": "^3.60.0",
     "sharp": "^0.33.5",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.169.1"
   },
   "packageManager": "pnpm@9.12.0"
 }

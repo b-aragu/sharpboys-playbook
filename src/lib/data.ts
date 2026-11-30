@@ -1,4 +1,4 @@
-import { cacheLife, cacheTag } from "next/cache";
+import { cache } from "react";
 import type { PortableTextBlock } from "@portabletext/react";
 import { client } from "@/sanity/lib/client";
 import {
@@ -240,32 +240,30 @@ function normalizeSanityInsight(raw: RawSanityInsight): Insight | null {
   };
 }
 
-export async function fetchAllPrints(): Promise<EditorialPrint[]> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag("editorialPrints");
-
+export const fetchAllPrints = cache(async (): Promise<EditorialPrint[]> => {
   if (!client) return [];
 
   try {
-    const data = await client.fetch<EditorialPrint[] | null>(PRINTS_QUERY);
+    const data = await client.fetch<EditorialPrint[] | null>(
+      PRINTS_QUERY,
+      {},
+      { next: { revalidate: 3600, tags: ["editorialPrints"] } }
+    );
     return Array.isArray(data) ? data.filter((p) => Boolean(p?.slug)) : [];
   } catch (err) {
     console.warn("Sanity fetchAllPrints fallback:", err);
     return [];
   }
-}
+});
 
-export async function fetchSiteSettings(): Promise<SiteSettingsData> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag("siteSettings");
-
+export const fetchSiteSettings = cache(async (): Promise<SiteSettingsData> => {
   if (!client) return DEFAULT_SITE_SETTINGS;
 
   try {
     const data = await client.fetch<Partial<SiteSettingsData> | null>(
-      SITE_SETTINGS_QUERY
+      SITE_SETTINGS_QUERY,
+      {},
+      { next: { revalidate: 3600, tags: ["siteSettings", "editorialPrints"] } }
     );
     if (!data) return DEFAULT_SITE_SETTINGS;
     return {
@@ -284,16 +282,16 @@ export async function fetchSiteSettings(): Promise<SiteSettingsData> {
     console.warn("Sanity fetchSiteSettings fallback:", err);
     return DEFAULT_SITE_SETTINGS;
   }
-}
+});
 
-export async function fetchAllTopics(): Promise<Topic[]> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag("topics");
-
+export const fetchAllTopics = cache(async (): Promise<Topic[]> => {
   if (client) {
     try {
-      const data = await client.fetch<Topic[] | null>(TOPICS_QUERY);
+      const data = await client.fetch<Topic[] | null>(
+        TOPICS_QUERY,
+        {},
+        { next: { revalidate: 3600, tags: ["topics", "editorialPrints"] } }
+      );
       if (Array.isArray(data) && data.length > 0) {
         return [...data]
           .map((t) => ({
@@ -308,25 +306,26 @@ export async function fetchAllTopics(): Promise<Topic[]> {
   }
 
   return [...localTopics].sort((a, b) => a.order - b.order);
-}
+});
 
 export async function fetchTopic(slug: string): Promise<Topic | undefined> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag("topics", `topic-${slug}`);
-
   const all = await fetchAllTopics();
   return all.find((t) => t.slug === slug);
 }
 
-export async function fetchAllInsights(): Promise<Insight[]> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag("insights");
-
+export const fetchAllInsights = cache(async (): Promise<Insight[]> => {
   if (client) {
     try {
-      const rows = await client.fetch<RawSanityInsight[] | null>(INSIGHTS_QUERY);
+      const rows = await client.fetch<RawSanityInsight[] | null>(
+        INSIGHTS_QUERY,
+        {},
+        {
+          next: {
+            revalidate: 3600,
+            tags: ["insights", "topics", "editorialPrints"],
+          },
+        }
+      );
       if (Array.isArray(rows) && rows.length > 0) {
         const normalized = rows
           .map(normalizeSanityInsight)
@@ -349,13 +348,9 @@ export async function fetchAllInsights(): Promise<Insight[]> {
       (a, b) =>
         new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
     );
-}
+});
 
 export async function fetchInsight(slug: string): Promise<Insight | undefined> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag("insights", `insight-${slug}`);
-
   const all = await fetchAllInsights();
   return all.find((i) => i.slug === slug);
 }

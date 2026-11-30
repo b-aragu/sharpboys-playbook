@@ -1,4 +1,4 @@
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { parseBody } from "next-sanity/webhook";
 import { revalidateSecret } from "@/sanity/env";
@@ -65,6 +65,8 @@ export async function POST(req: NextRequest) {
       revalidateTag("insights", "max");
       revalidated.push("editorialPrints", "siteSettings", "topics", "insights");
     }
+
+    revalidatePath("/", "layout");
 
     return NextResponse.json({
       revalidated,

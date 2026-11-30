@@ -32,7 +32,8 @@ export default function HelpfulButton({ articleSlug }: HelpfulButtonProps) {
     let active = true;
     fetch(`/api/helpful?slug=${encodeURIComponent(articleSlug)}`)
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { count?: number } | null) => {
+      .then((raw: unknown) => {
+        const data = raw as { count?: number } | null;
         if (active && typeof data?.count === "number") {
           setCount(data.count);
         }

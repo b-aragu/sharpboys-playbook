@@ -260,6 +260,61 @@ export const insightType = defineType({
             },
           },
         }),
+        defineArrayMember({
+          name: "videoEmbed",
+          title: "Video Clip",
+          type: "object",
+          fields: [
+            defineField({
+              name: "label",
+              title: "Kicker Label",
+              type: "string",
+              initialValue: "Field clip",
+            }),
+            defineField({
+              name: "videoFile",
+              title: "Uploaded Video (.mp4 / .webm)",
+              type: "file",
+              options: { accept: "video/mp4,video/webm" },
+            }),
+            defineField({
+              name: "videoUrl",
+              title: "Fallback Video URL (optional)",
+              type: "url",
+            }),
+            defineField({
+              name: "poster",
+              title: "Poster Image (optional)",
+              type: "image",
+              options: { hotspot: true },
+            }),
+            defineField({
+              name: "aspectRatio",
+              title: "Aspect Ratio",
+              type: "string",
+              options: {
+                list: [
+                  { title: "Vertical 9:16 (Mobile / X clip)", value: "9/16" },
+                  { title: "Landscape 16:9", value: "16/9" },
+                ],
+              },
+              initialValue: "9/16",
+            }),
+            defineField({
+              name: "caption",
+              title: "Caption",
+              type: "string",
+            }),
+            defineField({
+              name: "sourceUrl",
+              title: "Original Post URL (optional)",
+              type: "url",
+            }),
+          ],
+          preview: {
+            select: { title: "caption", subtitle: "label" },
+          },
+        }),
       ],
     }),
     defineField({

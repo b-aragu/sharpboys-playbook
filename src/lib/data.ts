@@ -127,6 +127,15 @@ function portableTextToPlainMarkdown(blocks: PortableTextBlock[]): string {
     } else if (block._type === "codeBlock") {
       const code = String(block.code ?? "");
       lines.push(`\n\`\`\`\n${code}\n\`\`\`\n`);
+    } else if (block._type === "videoEmbed") {
+      const caption = typeof block.caption === "string" ? block.caption : "Embedded clip";
+      const src =
+        typeof block.sourceUrl === "string"
+          ? block.sourceUrl
+          : typeof block.resolvedVideoUrl === "string"
+            ? block.resolvedVideoUrl
+            : "";
+      lines.push(src ? `\n[Video: ${caption}](${src})\n` : `\n[Video: ${caption}]\n`);
     } else if (block._type === "dataTable") {
       const headers = Array.isArray(block.headers) ? (block.headers as string[]) : [];
       const rows = Array.isArray(block.rows)

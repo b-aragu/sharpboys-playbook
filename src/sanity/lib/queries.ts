@@ -73,7 +73,14 @@ export const INSIGHTS_QUERY = defineQuery(`
     "slug": slug.current,
     title,
     takeaway,
-    body,
+    body[]{
+      ...,
+      _type == "videoEmbed" => {
+        ...,
+        "resolvedVideoUrl": videoFile.asset->url,
+        "resolvedPosterUrl": poster.asset->url
+      }
+    },
     "topic": topic->{
       "slug": slug.current,
       title,

@@ -49,6 +49,18 @@ interface TableValue {
   rows?: { _key?: string; cells?: string[] }[];
 }
 
+interface VideoEmbedValue {
+  _type: "videoEmbed";
+  label?: string;
+  resolvedVideoUrl?: string;
+  videoUrl?: string;
+  resolvedPosterUrl?: string;
+  poster?: { asset?: { _ref?: string } };
+  aspectRatio?: "9/16" | "16/9";
+  caption?: string;
+  sourceUrl?: string;
+}
+
 const components: PortableTextComponents = {
   block: {
     h2: ({ children }) => {
@@ -127,6 +139,63 @@ const components: PortableTextComponents = {
         <code>{value.code}</code>
       </pre>
     ),
+    videoEmbed: ({ value }: { value: VideoEmbedValue }) => {
+      const src = value.resolvedVideoUrl || value.videoUrl;
+      if (!src) return null;
+      const posterUrl =
+        value.resolvedPosterUrl ||
+        (value.poster?.asset?._ref
+          ? urlFor(value.poster).width(960).auto("format").url()
+          : undefined);
+      const isPortrait = value.aspectRatio !== "16/9";
+
+      return (
+        <figure className="my-8 border border-line bg-paper-deep/55 p-4 md:p-5 border-t-2 border-t-ink">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-line font-sans text-[12px]">
+            <span className="uppercase tracking-[0.08em] font-medium text-seal">
+              {value.label || "Field clip"}
+            </span>
+            {value.sourceUrl && (
+              <a
+                href={value.sourceUrl}
+                target="_blank"
+                rel="noopener"
+                className="text-muted hover:text-seal transition-colors"
+              >
+                Watch on X &#8599;
+              </a>
+            )}
+          </div>
+          <div
+            className={
+              isPortrait
+                ? "mx-auto w-full max-w-[360px] bg-ink border border-line"
+                : "w-full bg-ink border border-line"
+            }
+          >
+            <video
+              controls
+              playsInline
+              preload="metadata"
+              poster={posterUrl}
+              className={
+                isPortrait
+                  ? "block w-full aspect-[9/16] object-contain bg-ink"
+                  : "block w-full aspect-video object-contain bg-ink"
+              }
+            >
+              <source src={src} type="video/mp4" />
+              Your browser does not support embedded video playback.
+            </video>
+          </div>
+          {value.caption && (
+            <figcaption className="mt-3 font-sans text-[13px] leading-[1.5] text-muted">
+              {value.caption}
+            </figcaption>
+          )}
+        </figure>
+      );
+    },
     dataTable: ({ value }: { value: TableValue }) => {
       const headers = value.headers ?? [];
       const rows = value.rows ?? [];

@@ -6,7 +6,6 @@ import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import TexturePrint from "@/components/ui/TexturePrint";
 import InsightsExplorer, {
   InsightsIndexList,
-  type ExplorerInsightItem,
 } from "@/components/insights/InsightsExplorer";
 import JsonLd from "@/components/seo/JsonLd";
 import {
@@ -14,8 +13,8 @@ import {
   fetchAllTopics,
   fetchSiteSettings,
 } from "@/lib/data";
+import { insightToExplorerItem, topicsToExplorerItems } from "@/lib/search";
 import {
-  formatDisplayDate,
   generateBreadcrumbJsonLd,
   generateCollectionPageJsonLd,
   generateOrganizationJsonLd,
@@ -46,18 +45,8 @@ export default async function InsightsPage() {
     fetchAllTopics(),
   ]);
 
-  const items: ExplorerInsightItem[] = allInsights.map((insight) => ({
-    slug: insight.slug,
-    title: insight.title,
-    takeaway: insight.takeaway,
-    topicSlug: insight.topic.slug,
-    topicTitle: insight.topic.title,
-    lastChecked: insight.lastChecked,
-    lastCheckedLabel: formatDisplayDate(insight.lastChecked),
-    tags: insight.tags,
-  }));
-
-  const topicItems = allTopics.map((t) => ({ slug: t.slug, title: t.title }));
+  const items = allInsights.map(insightToExplorerItem);
+  const topicItems = topicsToExplorerItems(allTopics, items);
 
   return (
     <>

@@ -74,6 +74,7 @@ interface RawSanityInsight {
   topic?: (Topic & { print?: EditorialPrint | null }) | null;
   publishedAt?: string | null;
   lastChecked?: string | null;
+  _updatedAt?: string | null;
   readingTime?: number | string | null;
   textureOverride?: string | null;
   coverPrint?: EditorialPrint | null;
@@ -211,8 +212,17 @@ function normalizeSanityInsight(raw: RawSanityInsight): Insight | null {
       order: raw.topic.order ?? 1,
       print: raw.topic.print || undefined,
     },
-    publishedAt: raw.publishedAt || fallback?.publishedAt || "2025-01-01",
-    lastChecked: raw.lastChecked || raw.publishedAt || "2025-01-01",
+    publishedAt:
+      raw.publishedAt ||
+      raw._updatedAt?.slice(0, 10) ||
+      fallback?.publishedAt ||
+      "2025-01-01",
+    lastChecked:
+      raw.lastChecked ||
+      raw.publishedAt ||
+      raw._updatedAt?.slice(0, 10) ||
+      fallback?.lastChecked ||
+      "2025-01-01",
     readingTime,
     textureOverride: raw.textureOverride || raw.coverPrint?.slug || undefined,
     coverPrint: raw.coverPrint || undefined,

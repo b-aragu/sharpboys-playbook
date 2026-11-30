@@ -63,6 +63,7 @@ export const TOPICS_QUERY = defineQuery(`
     description,
     textureSlug,
     order,
+    _updatedAt,
     "print": print->${PRINT_FIELDS}
   }
 `);
@@ -83,6 +84,7 @@ export const INSIGHTS_QUERY = defineQuery(`
     },
     publishedAt,
     lastChecked,
+    _updatedAt,
     readingTime,
     textureOverride,
     "coverPrint": select(

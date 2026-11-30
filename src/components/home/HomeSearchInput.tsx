@@ -30,9 +30,9 @@ export default function HomeSearchInput({
   }, []);
 
   return (
-    <search className="flex-1 basis-[240px] max-w-[360px]">
+    <search className="flex-1 basis-[240px] max-w-[380px]">
       <form
-        action="/insights"
+        action="/search"
         method="GET"
         className="flex items-center gap-3 border-b border-ink py-2.5 min-h-[44px]"
       >
@@ -50,10 +50,17 @@ export default function HomeSearchInput({
         />
         <kbd
           aria-hidden="true"
-          className="text-[13px] text-muted border border-line px-1.5 py-0.5 font-sans leading-none"
+          className="hidden sm:inline-block text-[13px] text-muted border border-line px-1.5 py-0.5 font-sans leading-none"
         >
           /
         </kbd>
+        <button
+          type="submit"
+          aria-label="Run search"
+          className="text-small font-medium text-ink hover:text-seal px-1.5 py-1 min-h-[32px] cursor-pointer bg-transparent border-0"
+        >
+          &rarr;
+        </button>
       </form>
     </search>
   );

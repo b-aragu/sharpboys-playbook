@@ -12,6 +12,7 @@ const navigation = [
   { href: "/start-here", label: "Start here" },
   { href: "/about", label: "About" },
   { href: "/method", label: "Method" },
+  { href: "/search", label: "Search" },
 ];
 
 export default function SiteHeader() {

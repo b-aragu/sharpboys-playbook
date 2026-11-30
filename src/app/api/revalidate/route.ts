@@ -4,9 +4,24 @@ import { parseBody } from "next-sanity/webhook";
 import { revalidateSecret } from "@/sanity/env";
 
 interface WebhookPayload {
+  _id?: string;
   _type?: string;
   slug?: { current?: string };
 }
+
+const SHARED_PATHS = [
+  "/",
+  "/insights",
+  "/topics",
+  "/search",
+  "/start-here",
+  "/about",
+  "/method",
+  "/sitemap.xml",
+  "/feed.xml",
+  "/llms.txt",
+  "/llms-full.txt",
+];
 
 export async function POST(req: NextRequest) {
   try {
@@ -44,6 +59,8 @@ export async function POST(req: NextRequest) {
       if (body.slug?.current) {
         const tag = `insight-${body.slug.current}`;
         revalidateTag(tag, "max");
+        revalidatePath(`/insights/${body.slug.current}`);
+        revalidatePath(`/insights/${body.slug.current}.md`);
         revalidated.push(tag);
       }
     } else if (body._type === "topic") {
@@ -53,6 +70,7 @@ export async function POST(req: NextRequest) {
       if (body.slug?.current) {
         const tag = `topic-${body.slug.current}`;
         revalidateTag(tag, "max");
+        revalidatePath(`/topics/${body.slug.current}`);
         revalidated.push(tag);
       }
     } else if (body._type === "siteSettings") {
@@ -66,10 +84,14 @@ export async function POST(req: NextRequest) {
       revalidated.push("editorialPrints", "siteSettings", "topics", "insights");
     }
 
+    for (const path of SHARED_PATHS) {
+      revalidatePath(path);
+    }
     revalidatePath("/", "layout");
 
     return NextResponse.json({
       revalidated,
+      paths: SHARED_PATHS.length,
       now: Date.now(),
     });
   } catch (err) {

@@ -1,6 +1,8 @@
 import { fetchAllInsights, insightToMarkdownBody } from "@/lib/data";
 import { formatDisplayDate, getSiteUrl, siteConfig } from "@/lib/site";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const insights = await fetchAllInsights();
 
@@ -44,7 +46,7 @@ export async function GET() {
   return new Response(doc, {
     headers: {
       "Content-Type": "text/markdown; charset=utf-8",
-      "Cache-Control": "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400",
+      "Cache-Control": "public, max-age=300, s-maxage=300, stale-while-revalidate=3600",
       Vary: "Accept",
     },
   });

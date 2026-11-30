@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { getSiteUrl } from "@/lib/site";
 
+export const dynamic = "force-dynamic";
+
 // Single crawler policy config so the owner can toggle training bots in one place.
 const aiCrawlerAccess = {
   search: [

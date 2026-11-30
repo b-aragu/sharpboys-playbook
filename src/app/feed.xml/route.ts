@@ -1,6 +1,8 @@
 import { fetchAllInsights, insightToMarkdownBody } from "@/lib/data";
 import { getSiteUrl, siteConfig } from "@/lib/site";
 
+export const dynamic = "force-dynamic";
+
 function escapeXml(str: string): string {
   return str
     .replace(/&/g, "&amp;")
@@ -50,7 +52,7 @@ export async function GET() {
   return new Response(xml, {
     headers: {
       "Content-Type": "application/rss+xml; charset=utf-8",
-      "Cache-Control": "public, max-age=3600, s-maxage=3600",
+      "Cache-Control": "public, max-age=300, s-maxage=300, stale-while-revalidate=3600",
     },
   });
 }

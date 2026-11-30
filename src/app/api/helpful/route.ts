@@ -1,11 +1,35 @@
 import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { Redis } from "@upstash/redis";
 import { fetchInsight } from "@/lib/data";
+
+export const dynamic = "force-dynamic";
+
+interface HelpfulKVNamespace {
+  get(key: string): Promise<string | null>;
+  put(
+    key: string,
+    value: string,
+    options?: { expirationTtl?: number }
+  ): Promise<void>;
+}
 
 const memoryCounts = new Map<string, number>();
 const memoryDedupe = new Set<string>();
 const memoryRateLimits = new Map<string, { count: number; resetAt: number }>();
+
+async function getHelpfulKv(): Promise<HelpfulKVNamespace | null> {
+  try {
+    const ctx = await getCloudflareContext({ async: true });
+    const env = ctx?.env as unknown as
+      | { HELPFUL_VOTES_KV?: HelpfulKVNamespace }
+      | undefined;
+    return env?.HELPFUL_VOTES_KV ?? null;
+  } catch {
+    return null;
+  }
+}
 
 function getRedisClient(): Redis | null {
   const url = process.env.UPSTASH_REDIS_REST_URL;
@@ -15,8 +39,9 @@ function getRedisClient(): Redis | null {
 }
 
 function getDailyVisitorHash(request: NextRequest): string {
+  const cfIp = request.headers.get("cf-connecting-ip");
   const forwarded = request.headers.get("x-forwarded-for") || "";
-  const ip = forwarded.split(",")[0]?.trim() || "local";
+  const ip = cfIp || forwarded.split(",")[0]?.trim() || "local";
   const ua = request.headers.get("user-agent") || "unknown";
   const day = new Date().toISOString().slice(0, 10);
   const salt = process.env.HELPFUL_HASH_SALT || "sharp-boys-daily-salt";
@@ -35,23 +60,48 @@ function isRateLimitedMemory(hash: string): boolean {
   return false;
 }
 
+function parseStoredCount(raw: string | null): number {
+  if (!raw) return 0;
+  const parsed = Number.parseInt(raw, 10);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+}
+
 export async function GET(request: NextRequest) {
   const slug = request.nextUrl.searchParams.get("slug")?.trim();
   if (!slug || !(await fetchInsight(slug))) {
     return NextResponse.json({ error: "Invalid slug" }, { status: 400 });
   }
 
+  const kv = await getHelpfulKv();
+  if (kv) {
+    try {
+      const count = parseStoredCount(await kv.get(`helpful:count:${slug}`));
+      return NextResponse.json(
+        { slug, count },
+        { headers: { "Cache-Control": "no-store" } }
+      );
+    } catch {
+      // Fall through if KV lookup fails temporarily
+    }
+  }
+
   const redis = getRedisClient();
   if (redis) {
     try {
       const count = (await redis.get<number>(`helpful:count:${slug}`)) ?? 0;
-      return NextResponse.json({ slug, count });
+      return NextResponse.json(
+        { slug, count },
+        { headers: { "Cache-Control": "no-store" } }
+      );
     } catch {
       // Fall back to memory if Redis is unreachable
     }
   }
 
-  return NextResponse.json({ slug, count: memoryCounts.get(slug) ?? 0 });
+  return NextResponse.json(
+    { slug, count: memoryCounts.get(slug) ?? 0 },
+    { headers: { "Cache-Control": "no-store" } }
+  );
 }
 
 export async function POST(request: NextRequest) {
@@ -76,11 +126,48 @@ export async function POST(request: NextRequest) {
 
   const visitorHash = getDailyVisitorHash(request);
   const day = new Date().toISOString().slice(0, 10);
-  const redis = getRedisClient();
 
   let count = 0;
   let alreadyCounted = false;
 
+  const kv = await getHelpfulKv();
+  if (kv) {
+    try {
+      const rlKey = `helpful:rl:${visitorHash}`;
+      const hits = parseStoredCount(await kv.get(rlKey)) + 1;
+      if (hits > 20) {
+        return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+      }
+      await kv.put(rlKey, String(hits), { expirationTtl: 60 });
+
+      const dedupeKey = `helpful:dedupe:${slug}:${day}:${visitorHash}`;
+      const seenToday = await kv.get(dedupeKey);
+      const countKey = `helpful:count:${slug}`;
+      const current = parseStoredCount(await kv.get(countKey));
+
+      if (seenToday) {
+        alreadyCounted = true;
+        count = current;
+      } else {
+        count = current + 1;
+        await Promise.all([
+          kv.put(dedupeKey, "1", { expirationTtl: 86_400 }),
+          kv.put(countKey, String(count)),
+        ]);
+      }
+
+      if (isFormSubmission) {
+        const redirectUrl = new URL(`/insights/${slug}`, request.url);
+        return NextResponse.redirect(redirectUrl, 303);
+      }
+
+      return NextResponse.json({ slug, count, alreadyCounted });
+    } catch {
+      // Fall through if KV write fails temporarily
+    }
+  }
+
+  const redis = getRedisClient();
   if (redis) {
     try {
       const rateKey = `helpful:rl:${visitorHash}`;
@@ -122,7 +209,7 @@ export async function POST(request: NextRequest) {
   }
 
   if (isFormSubmission) {
-    const redirectUrl = new URL(`/insights/${slug}?helped=1`, request.url);
+    const redirectUrl = new URL(`/insights/${slug}`, request.url);
     return NextResponse.redirect(redirectUrl, 303);
   }
 

@@ -18,6 +18,10 @@
     {
       "binding": "NEXT_TAG_CACHE_KV",
       "id": "41653a5b14e54108abe0d28a25fefcf0"
+    },
+    {
+      "binding": "HELPFUL_VOTES_KV",
+      "id": "707832f903604c5e8eccddde59df15e2"
     }
   ]
 }

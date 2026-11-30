@@ -46,6 +46,5 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules,
     sitemap: `${siteUrl}/sitemap.xml`,
-    host: siteUrl,
   };
 }

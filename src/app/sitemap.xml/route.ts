@@ -1,16 +1,54 @@
-import type { MetadataRoute } from "next";
 import { fetchAllInsights, fetchAllTopics } from "@/lib/data";
 import { getSiteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
-function safeDate(value?: string | Date | null, fallback = new Date("2026-11-30")): Date {
+type ChangeFrequency =
+  | "always"
+  | "hourly"
+  | "daily"
+  | "weekly"
+  | "monthly"
+  | "yearly"
+  | "never";
+
+interface SitemapEntry {
+  url: string;
+  lastModified: Date;
+  changeFrequency: ChangeFrequency;
+  priority: number;
+}
+
+function safeDate(
+  value?: string | Date | null,
+  fallback = new Date("2026-11-30")
+): Date {
   if (!value) return fallback;
   const parsed = value instanceof Date ? value : new Date(value);
   return Number.isNaN(parsed.getTime()) ? fallback : parsed;
 }
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function renderEntry(entry: SitemapEntry): string {
+  return [
+    "  <url>",
+    `    <loc>${escapeXml(entry.url)}</loc>`,
+    `    <lastmod>${entry.lastModified.toISOString()}</lastmod>`,
+    `    <changefreq>${entry.changeFrequency}</changefreq>`,
+    `    <priority>${entry.priority.toFixed(2).replace(/\.?0+$/, (m) => (m === ".00" ? ".0" : m))}</priority>`,
+    "  </url>",
+  ].join("\n");
+}
+
+export async function GET() {
   const [insights, topics] = await Promise.all([
     fetchAllInsights(),
     fetchAllTopics(),
@@ -21,12 +59,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .sort((a, b) => b.getTime() - a.getTime());
   const latestDate = sortedInsightDates[0] || new Date("2026-11-30");
 
-  const staticRoutes: MetadataRoute.Sitemap = [
+  const staticRoutes: SitemapEntry[] = [
     {
       url: getSiteUrl("/"),
       lastModified: latestDate,
       changeFrequency: "weekly",
-      priority: 1,
+      priority: 1.0,
     },
     {
       url: getSiteUrl("/insights"),
@@ -78,7 +116,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  const topicRoutes: MetadataRoute.Sitemap = topics.map((topic) => {
+  const topicRoutes: SitemapEntry[] = topics.map((topic) => {
     const topicLatest = insights
       .filter((i) => i.topic.slug === topic.slug)
       .map((i) => safeDate(i.lastChecked || i.publishedAt))
@@ -92,12 +130,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     };
   });
 
-  const insightRoutes: MetadataRoute.Sitemap = insights.map((insight) => ({
+  const insightRoutes: SitemapEntry[] = insights.map((insight) => ({
     url: getSiteUrl(`/insights/${insight.slug}`),
     lastModified: safeDate(insight.lastChecked || insight.publishedAt, latestDate),
     changeFrequency: "weekly",
     priority: insight.featured ? 0.85 : 0.75,
   }));
 
-  return [...staticRoutes, ...topicRoutes, ...insightRoutes];
+  const entries = [...staticRoutes, ...topicRoutes, ...insightRoutes];
+  const xml = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...entries.map(renderEntry),
+    "</urlset>",
+    "",
+  ].join("\n");
+
+  return new Response(xml, {
+    status: 200,
+    headers: {
+      "Content-Type": "application/xml; charset=utf-8",
+      "Content-Length": String(Buffer.byteLength(xml, "utf-8")),
+      "Cache-Control": "public, max-age=300, s-maxage=300, stale-while-revalidate=3600",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
 }

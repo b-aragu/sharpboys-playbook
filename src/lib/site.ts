@@ -215,7 +215,7 @@ export function generateArticleJsonLd(article: {
     timeRequired: `PT${minutes}M`,
     speakable: {
       "@type": "SpeakableSpecification",
-      cssSelector: ["h1", ".takeaway-box", "article h2"],
+      cssSelector: ["h1", ".takeaway-box", "article h2", ".faq-question", ".faq-answer"],
     },
     author: {
       "@type": "Organization",
@@ -239,12 +239,24 @@ export function generateArticleJsonLd(article: {
   };
 }
 
-export function generateFaqJsonLd(faq: { question: string; answer: string }[]) {
+export function generateFaqJsonLd(
+  faq: { question: string; answer: string }[],
+  pageUrl?: string
+) {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: faq.map((item) => ({
+    ...(pageUrl
+      ? {
+          "@id": `${pageUrl}#faq`,
+          url: `${pageUrl}#faq-heading`,
+          isPartOf: { "@id": `${pageUrl}#article` },
+        }
+      : {}),
+    inLanguage: "en-KE",
+    mainEntity: faq.map((item, idx) => ({
       "@type": "Question",
+      ...(pageUrl ? { "@id": `${pageUrl}#faq-${idx + 1}` } : {}),
       name: item.question,
       acceptedAnswer: {
         "@type": "Answer",

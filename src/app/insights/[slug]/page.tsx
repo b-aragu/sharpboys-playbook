@@ -8,6 +8,7 @@ import Seal from "@/components/ui/Seal";
 import TexturePrint from "@/components/ui/TexturePrint";
 import ArticleContent from "@/components/article/ArticleContent";
 import ArticleSources from "@/components/article/ArticleSources";
+import FaqAccordion from "@/components/article/FaqAccordion";
 import HelpfulButton from "@/components/article/HelpfulButton";
 import ShareControls from "@/components/article/ShareControls";
 import RelatedInsights from "@/components/article/RelatedInsights";
@@ -125,7 +126,7 @@ export default async function InsightPage({ params }: Props) {
   ];
 
   if (insight.faq && insight.faq.length > 0) {
-    jsonLdPayloads.push(generateFaqJsonLd(insight.faq));
+    jsonLdPayloads.push(generateFaqJsonLd(insight.faq, url));
   }
 
   return (
@@ -333,34 +334,9 @@ export default async function InsightPage({ params }: Props) {
 
               <ArticleContent content={insight.content} body={insight.body} />
 
-              {/* Visible FAQ section (uncollapsed cards, mirrored in FAQPage JSON-LD) */}
+              {/* Foldable accessible FAQ accordion (HTML <details>, mirrored in FAQPage JSON-LD) */}
               {insight.faq && insight.faq.length > 0 && (
-                <section
-                  className="mt-14 pt-8 section-rule"
-                  aria-labelledby="faq-heading"
-                >
-                  <h2
-                    id="faq-heading"
-                    className="font-sans text-small font-medium uppercase tracking-[0.06em] text-tea mb-4"
-                  >
-                    Common questions
-                  </h2>
-                  <dl className="m-0 space-y-4">
-                    {insight.faq.map((item) => (
-                      <div
-                        key={item.question}
-                        className="border border-line bg-paper-deep/40 p-5"
-                      >
-                        <dt className="font-serif text-[22px] leading-[1.35] text-ink mb-2">
-                          {item.question}
-                        </dt>
-                        <dd className="m-0 font-serif text-body text-ink/90">
-                          {item.answer}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                </section>
+                <FaqAccordion items={insight.faq} />
               )}
 
               <ArticleSources sources={insight.sources} />

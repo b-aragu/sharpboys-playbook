@@ -30,6 +30,26 @@ for (const target of pruneTargets) {
   }
 }
 
+// Guard Next.js's require-hook against Wrangler 3's minimal node:module stub on Cloudflare Pages
+// (where require("module").prototype is undefined).
+const serverHandlerPath = path.join(openNextDir, "server-functions/default/handler.mjs");
+if (fs.existsSync(serverHandlerPath)) {
+  const handlerSource = fs.readFileSync(serverHandlerPath, "utf8");
+  const patchedHandler = handlerSource
+    .replace(
+      /var ([\w$]+)=require\("path"\),([\w$]+)=require\("module"\),originalRequire=\2\.prototype\.require,([\w$]+)=\2\._resolveFilename/g,
+      'var $1=require("path"),$2=require("module"),originalRequire=$2?.prototype?.require,$3=$2?._resolveFilename'
+    )
+    .replace(
+      /([\w$]+)\._resolveFilename=(\(function\(originalResolveFilename[\s\S]*?\.bind\(null,([\w$]+),hookPropertyMap\));\1\.prototype\.require=(function\(request\)\{[\s\S]*?originalRequire\.call\(this,request\)\})/g,
+      "if($1&&$3){$1._resolveFilename=$2}if($1&&$1.prototype&&originalRequire){$1.prototype.require=$4}"
+    );
+  if (patchedHandler !== handlerSource) {
+    fs.writeFileSync(serverHandlerPath, patchedHandler, "utf8");
+    console.log("patched Next require-hook in server-functions/default/handler.mjs for Pages");
+  }
+}
+
 // Copy static assets from .open-next/assets into .open-next root for Cloudflare Pages.
 for (const entry of fs.readdirSync(assetsDir)) {
   const src = path.join(assetsDir, entry);

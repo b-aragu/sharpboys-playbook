@@ -1,27 +1,15 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "main": ".open-next/worker.js",
   "name": "sharpboys-playbook",
+  "pages_build_output_dir": ".open-next",
   "compatibility_date": "2026-11-29",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  "workers_dev": true,
-  "keep_vars": true,
   "vars": {
-    "NEXT_PUBLIC_SITE_URL": "https://sharpboys-playbook.baragu.workers.dev",
+    "NEXT_PUBLIC_SITE_URL": "https://sharpboys-playbook.pages.dev",
     "NEXT_PUBLIC_SANITY_PROJECT_ID": "5vp3u0e9",
     "NEXT_PUBLIC_SANITY_DATASET": "production",
     "NEXT_PUBLIC_SANITY_API_VERSION": "2025-01-01"
   },
-  "assets": {
-    "directory": ".open-next/assets",
-    "binding": "ASSETS"
-  },
-  "services": [
-    {
-      "binding": "WORKER_SELF_REFERENCE",
-      "service": "sharpboys-playbook"
-    }
-  ],
   "kv_namespaces": [
     {
       "binding": "NEXT_INC_CACHE_KV",
@@ -31,11 +19,5 @@
       "binding": "NEXT_TAG_CACHE_KV",
       "id": "41653a5b14e54108abe0d28a25fefcf0"
     }
-  ],
-  "observability": {
-    "enabled": true,
-    "traces": {
-      "enabled": true
-    }
-  }
+  ]
 }

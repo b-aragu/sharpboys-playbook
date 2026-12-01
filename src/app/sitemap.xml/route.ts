@@ -1,7 +1,25 @@
+import type { Insight, Topic } from "@/lib/types";
 import { fetchAllInsights, fetchAllTopics } from "@/lib/data";
 import { getSiteUrl } from "@/lib/site";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
+export const revalidate = 3600;
+
+const SANITY_FETCH_TIMEOUT_MS = 8000;
+
+async function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
 
 type ChangeFrequency =
   | "always"
@@ -49,10 +67,18 @@ function renderEntry(entry: SitemapEntry): string {
 }
 
 export async function GET() {
-  const [insights, topics] = await Promise.all([
-    fetchAllInsights(),
-    fetchAllTopics(),
-  ]);
+  let insights: Insight[] = [];
+  let topics: Topic[] = [];
+
+  try {
+    [insights, topics] = await withTimeout(
+      Promise.all([fetchAllInsights(), fetchAllTopics()]),
+      SANITY_FETCH_TIMEOUT_MS,
+      "sitemap Sanity fetch"
+    );
+  } catch (err) {
+    console.warn("Sitemap fallback to static routes due to data fetch issue:", err);
+  }
 
   const sortedInsightDates = insights
     .map((insight) => safeDate(insight.lastChecked || insight.publishedAt))
